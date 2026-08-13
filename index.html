@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Futuristic Text Counter</title>
+    <style>
+        /* Base Styling */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #1c1c1e;
+            color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            padding: 40px 20px;
+            overflow-x: hidden;
+        }
+
+        /* Container Layout for PC Screens */
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 40px;
+            margin: auto;
+        }
+
+        /* Left Side: Input Area */
+        .input-side {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: #ffffff;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.1);
+        }
+
+        textarea {
+            width: 100%;
+            height: 450px;
+            background-color: #2c2c2e;
+            border: 2px solid #3a3a3c;
+            border-radius: 12px;
+            color: #ffffff;
+            padding: 20px;
+            font-size: 1.1rem;
+            line-height: 1.6;
+            resize: none;
+            outline: none;
+            transition: all 0.3s ease;
+            box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.5);
+        }
+
+        textarea:focus {
+            border-color: #30d158;
+            box-shadow: 0 0 15px rgba(48, 209, 88, 0.3), inset 0 2px 8px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Right Side: Dashboard Area */
+        .dashboard-side {
+            display: flex;
+            flex-direction: column;
+            justify-content: bnd;
+            gap: 30px;
+            background-color: #2c2c2e;
+            border: 2px solid #3a3a3c;
+            border-radius: 16px;
+            padding: 40px 30px;
+            height: fit-content;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Stats Display */
+        .stat-box {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: #8e8e93;
+        }
+
+        .stat-number {
+            font-size: 4rem;
+            font-weight: 800;
+            color: #30d158;
+            text-shadow: 0 0 20px rgba(48, 209, 88, 0.6);
+            line-height: 1;
+        }
+
+        /* Action Buttons */
+        .button-group {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            font-size: 1rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border: 2px solid #30d158;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background-color: transparent;
+            color: #30d158;
+        }
+
+        button:hover {
+            background-color: #30d158;
+            color: #1c1c1e;
+            box-shadow: 0 0 20px rgba(48, 209, 88, 0.5);
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        #clearBtn {
+            border-color: #ff453a;
+            color: #ff453a;
+        }
+
+        #clearBtn:hover {
+            background-color: #ff453a;
+            color: #1c1c1e;
+            box-shadow: 0 0 20px rgba(255, 69, 58, 0.5);
+        }
+
+        /* Footer Disclaimer */
+        footer {
+            margin-top: 40px;
+            font-size: 0.75rem;
+            color: #8e8e93;
+            text-align: center;
+            letter-spacing: 0.5px;
+            max-width: 800px;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Left Column: Input -->
+        <main class="input-side">
+            <h1>Futuristic Text Counter</h1>
+            <textarea id="textInput" placeholder="Type or paste your text here..."></textarea>
+        </main>
+
+        <!-- Right Column: Stats & Controls -->
+        <aside class="dashboard-side">
+            <div class="stat-box">
+                <span class="stat-label">Characters</span>
+                <span id="charCount" class="stat-number">0</span>
+            </div>
+
+            <div class="stat-box">
+                <span class="stat-label">Words</span>
+                <span id="wordCount" class="stat-number">0</span>
+            </div>
+
+            <div class="button-group">
+                <button id="copyBtn">Copy Text</button>
+                <button id="clearBtn">Clear</button>
+            </div>
+        </aside>
+    </div>
+
+    <!-- Disclaimer Footer -->
+    <footer>
+        Disclaimer: This is a free, fan-made productivity tool. We do not collect or store any of your text data.
+    </footer>
+
+    <script>
+        // DOM Elements
+        const textInput = document.getElementById('textInput');
+        const charCount = document.getElementById('charCount');
+        const wordCount = document.getElementById('wordCount');
+        const copyBtn = document.getElementById('copyBtn');
+        const clearBtn = document.getElementById('clearBtn');
+
+        // Logic for counting characters and words
+        function updateCounts() {
+            const text = textInput.value;
+
+            // 1. Characters Count (Includes spaces and symbols)
+            charCount.textContent = text.length;
+
+            // 2. Words Count
+            // Trim spaces from ends and split by any whitespace character
+            const cleanText = text.trim();
+            if (cleanText === '') {
+                wordCount.textContent = '0';
+            } else {
+                const words = cleanText.split(/\s+/);
+                wordCount.textContent = words.length;
+            }
+        }
+
+        // Action: Copy Text to Clipboard
+        async function copyToClipboard() {
+            if (textInput.value === '') {
+                alert('There is no text to copy.');
+                return;
+            }
+
+            try {
+                await navigator.clipboard.writeText(textInput.value);
+                
+                // Visual feedback on button
+                const originalText = copyBtn.textContent;
+                copyBtn.textContent = 'Copied!';
+                copyBtn.style.backgroundColor = '#30d158';
+                copyBtn.style.color = '#1c1c1e';
+                
+                setTimeout(() => {
+                    copyBtn.textContent = originalText;
+                    copyBtn.style.backgroundColor = 'transparent';
+                    copyBtn.style.color = '#30d158';
+                }, 1500);
+
+            } catch (err) {
+                alert('Failed to copy text. Please try again.');
+            }
+        }
+
+        // Action: Clear Input Area
+        function clearText() {
+            textInput.value = '';
+            updateCounts();
+            textInput.focus();
+        }
+
+        // Event Listeners
+        textInput.addEventListener('input', updateCounts);
+        copyBtn.addEventListener('click', copyToClipboard);
+        clearBtn.addEventListener('click', clearText);
+    </script>
+</body>
+</html>
